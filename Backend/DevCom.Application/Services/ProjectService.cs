@@ -21,14 +21,24 @@ public class ProjectService(
         if (filter.PageSize < 1)  filter.PageSize = 10;
         if (filter.PageSize > 50) filter.PageSize = 50;
 
+        // Validação estrita do status
+        ProjectStatus? status = null;
+        if (!string.IsNullOrWhiteSpace(filter.Status))
+        {
+            if (!Enum.TryParse<ProjectStatus>(filter.Status, ignoreCase: true, out var parsedStatus))
+            {
+                throw new ArgumentException(
+                    $"Status inválido: '{filter.Status}'. Valores válidos: Open, InProgress, Completed, Cancelled"
+                );
+            }
+            status = parsedStatus;
+        }
+
         var cacheKey = BuildListCacheKey(filter);
 
         var cached = await cache.GetAsync<PagedResult<ProjectResponse>>(cacheKey, ct);
         if (cached is not null)
             return cached;
-
-        ProjectStatus? status = filter.Status is not null
-            && Enum.TryParse<ProjectStatus>(filter.Status, out var s) ? s : null;
 
         var (items, total) = await projectRepo.GetPagedAsync(
             filter.Page, filter.PageSize, status, filter.Category, filter.Search, ct);

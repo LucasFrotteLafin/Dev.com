@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using DevCom.Application.Validators;
 using DevCom.Domain.Enums;
 
 namespace DevCom.Application.DTOs.Auth;
@@ -9,9 +10,11 @@ public class RegisterRequest
     public string Name { get; set; } = string.Empty;
 
     [Required, EmailAddress]
+    [EmailDomainValidator]
     public string Email { get; set; } = string.Empty;
 
-    [Required, MinLength(6)]
+    [Required]
+    [StrongPassword]
     public string Password { get; set; } = string.Empty;
 
     [Required]

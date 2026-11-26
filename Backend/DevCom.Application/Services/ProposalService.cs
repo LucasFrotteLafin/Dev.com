@@ -138,6 +138,41 @@ public class ProposalService(
         await cache.RemoveByPrefixAsync("projects_list", ct);
     }
 
+    public async Task RejectAsync(int proposalId, int requesterId, CancellationToken ct = default)
+    {
+        var stub = await proposalRepo.GetByIdAsync(proposalId, ct)
+                   ?? throw new KeyNotFoundException("Proposta nao encontrada.");
+
+        var project = await projectRepo.GetByIdWithDetailsAsync(stub.ProjectId, ct)
+                      ?? throw new KeyNotFoundException("Projeto nao encontrado.");
+
+        if (project.OwnerId != requesterId)
+            throw new UnauthorizedAccessException("Apenas o dono do projeto pode recusar propostas.");
+
+        if (project.Status != ProjectStatus.Open)
+            throw new InvalidOperationException("Este projeto nao esta mais em aberto.");
+
+        var proposal = project.Proposals.FirstOrDefault(p => p.Id == proposalId)
+                       ?? throw new KeyNotFoundException("Proposta nao pertence a este projeto.");
+
+        if (proposal.Status != ProposalStatus.Pending)
+            throw new InvalidOperationException("Esta proposta ja foi respondida.");
+
+        proposal.Status = ProposalStatus.Rejected;
+        await projectRepo.SaveChangesAsync(ct);
+
+        await notifRepo.AddAsync(new Notification
+        {
+            UserId = proposal.DevId,
+            Message = $"Sua proposta para \"{project.Title}\" foi recusada.",
+            ProjectId = project.Id
+        }, ct);
+        await notifRepo.SaveChangesAsync(ct);
+
+        await cache.RemoveAsync($"project_{project.Id}", ct);
+        await cache.RemoveByPrefixAsync("projects_list", ct);
+    }
+
     private static ProposalResponse MapToResponse(Proposal p, bool includeProjectTitle = false) => new()
     {
         Id           = p.Id,

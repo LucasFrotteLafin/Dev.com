@@ -47,6 +47,15 @@ public class ProposalsController(ProposalService proposalService) : ControllerBa
         return Ok(new { message = "Proposta aceita com sucesso." });
     }
 
+    [HttpPatch("api/proposals/{id:int}/reject")]
+    [Authorize]
+    public async Task<IActionResult> Reject(int id, CancellationToken ct)
+    {
+        int userId = GetCurrentUserId();
+        await proposalService.RejectAsync(id, userId, ct);
+        return Ok(new { message = "Proposta recusada com sucesso." });
+    }
+
     private int GetCurrentUserId()
     {
         var value = User.FindFirstValue(ClaimTypes.NameIdentifier)

@@ -3,6 +3,7 @@ using DevCom.Infrastructure.Cache;
 using DevCom.Infrastructure.Data;
 using DevCom.Infrastructure.Repositories;
 using DevCom.Infrastructure.Security;
+using DevCom.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +41,9 @@ public static class DependencyInjection
         // ── Seguranca ─────────────────────────────────────────────────────────
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<ITokenService,   JwtTokenService>();
+
+        // ── Servicos de IA ────────────────────────────────────────────────────
+        services.AddHttpClient<IAIService, GroqService>();
 
         // ── Repositorios ──────────────────────────────────────────────────────
         services.AddScoped<IUserRepository,         UserRepository>();

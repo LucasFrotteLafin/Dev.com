@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddScoped<ProposalService>();
         services.AddScoped<NotificationService>();
         services.AddScoped<DevProfileService>();
+        services.AddScoped<ChatService>();
         return services;
     }
 }

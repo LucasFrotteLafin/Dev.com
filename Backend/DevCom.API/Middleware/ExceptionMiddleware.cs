@@ -29,6 +29,7 @@ public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddlewa
         {
             KeyNotFoundException        => (HttpStatusCode.NotFound,            ex.Message),
             UnauthorizedAccessException => (HttpStatusCode.Forbidden,           ex.Message),
+            ArgumentException           => (HttpStatusCode.BadRequest,          ex.Message),
             InvalidOperationException   => (HttpStatusCode.BadRequest,          ex.Message),
             _                           => (HttpStatusCode.InternalServerError, "Ocorreu um erro interno.")
         };

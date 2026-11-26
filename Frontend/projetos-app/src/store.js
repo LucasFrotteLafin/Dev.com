@@ -45,6 +45,26 @@ export function getSession() {
   return JSON.parse(localStorage.getItem(KEYS.session)) || null
 }
 
+export function logout() {
+  localStorage.removeItem(KEYS.session)
+}
+
+export function publishProject({ title, description, budget, deadline, category, tags, ownerEmail, ownerName }) {
+  const projects = getProjects()
+  const newProject = {
+    id: Date.now(),
+    title, description, budget, deadline, category,
+    tags: tags || [],
+    ownerEmail, client: ownerName,
+    status: 'open',
+    proposals: 0,
+    createdAt: 'agora mesmo',
+  }
+  projects.push(newProject)
+  localStorage.setItem(KEYS.projects, JSON.stringify(projects))
+  return newProject
+}
+
 export function getProposals() {
   return JSON.parse(localStorage.getItem(KEYS.proposals)) || []
 }
