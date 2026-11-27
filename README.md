@@ -77,43 +77,133 @@ cd Dev.com
 
 ### 2. Configurar banco de dados
 
+Certifique-se de que o PostgreSQL está rodando e crie o banco:
+
 ```sql
 CREATE DATABASE "Dev.com";
 CREATE USER postgres WITH PASSWORD '240505';
 ALTER ROLE postgres SUPERUSER CREATEDB CREATEROLE;
 ```
 
-### 3. Configurar chave da IA
+### 3. Configurar Redis
 
-Configure a chave da Groq localmente pela variável de ambiente `Groq__ApiKey`. Não coloque chaves reais no código ou no Git. No PowerShell, use ` = 'SUA_CHAVE_AQUI'` antes de iniciar a API.
-
-### 4. Iniciar o backend
+Certifique-se de que o Redis está rodando:
 
 ```bash
-cd Backend
+redis-cli ping  # Deve retornar: PONG
+```
+
+Se não estiver rodando, inicie-o:
+```bash
+redis-server
+```
+
+### 4. Configurar chave da IA
+
+Configure a chave da Groq localmente pela variável de ambiente `Groq__ApiKey`. 
+
+No PowerShell (antes de iniciar a API):
+```powershell
+$env:Groq__ApiKey = 'SUA_CHAVE_AQUI'
+```
+
+**Importante:** Não coloque chaves reais no código ou no Git.
+
+### 5. Iniciar o backend
+
+Abra um terminal na pasta raiz e execute:
+
+```bash
+cd Backend\DevCom.API
 dotnet restore
-dotnet run --project DevCom.API
+dotnet run
 ```
 
 API disponível em: `http://localhost:5000`
 
-### 5. Iniciar o frontend
+### 6. Iniciar o frontend
+
+Abra **outro terminal** na pasta raiz e execute:
 
 ```bash
-
-cd Frontend/projetos-app
+cd Frontend\projetos-app
 npm install
 npm run dev
 ```
 
 Frontend disponível em: `http://localhost:5173`
 
-### 6. Verificar conexões
+### 7. Verificar conexões
 
+Backend deve estar rodando e conectado ao PostgreSQL e Redis:
 ```bash
 redis-cli ping          # Esperado: PONG
-curl http://localhost:5000/health
+curl http://localhost:5000/health  # Esperado: 200 OK
 ```
+
+### 8. Acessar a aplicação
+
+Abra o navegador em: `http://localhost:5173`
+
+**Pronto!** Você já pode criar contas, publicar projetos e enviar propostas.
+
+## 🚀 Como Rodar o Projeto Completo
+
+### Checklist Rápido
+
+✅ PostgreSQL rodando na porta 5432  
+✅ Redis rodando na porta 6379  
+✅ Chave Groq configurada em variável de ambiente  
+✅ Backend rodando em http://localhost:5000  
+✅ Frontend rodando em http://localhost:5173  
+
+### Fluxo de Teste Completo
+
+1. **Cadastrar como Empresa**
+   - Acesse http://localhost:5173/#/login
+   - Clique em "Cadastre-se"
+   - Preencha: Nome, Email, Senha forte, Selecione "Empresa"
+   - Faça login
+
+2. **Publicar um Projeto**
+   - No Dashboard, clique em "+ Publicar projeto"
+   - Preencha: Título, Descrição, Orçamento, Prazo, Categoria, Tags
+   - Clique em "Publicar"
+
+3. **Cadastrar como Desenvolvedor**
+   - Faça logout
+   - Cadastre nova conta selecionando "Desenvolvedor"
+   - Faça login
+
+4. **Enviar Proposta**
+   - Navegue pelos projetos ou use o chat com IA
+   - Clique no projeto publicado pela empresa
+   - Clique em "Enviar proposta"
+   - Preencha valor, prazo e mensagem
+   - Envie
+
+5. **Aceitar/Recusar Proposta**
+   - Faça logout e login novamente como Empresa
+   - No Dashboard, vá em "Propostas Recebidas"
+   - Clique em "✓ Aceitar proposta" ou "✕ Recusar proposta"
+
+6. **Verificar Projeto em Andamento**
+   - Ambos os painéis (Empresa e Dev) mostrarão o projeto em "Em Andamento"
+
+### Erros Comuns
+
+**Backend não inicia:**
+- Verifique se PostgreSQL está rodando
+- Verifique a connection string em `appsettings.Development.json`
+- Verifique se a porta 5000 está livre
+
+**Frontend não conecta:**
+- Certifique-se de que o backend está rodando
+- Verifique se a API_BASE em `api.js` aponta para `http://localhost:5000`
+
+**Chat não funciona:**
+- Verifique se a chave Groq está configurada corretamente
+- Teste com: `echo $env:Groq__ApiKey` no PowerShell
 
 ## 👥 Contas de Demonstração
 
@@ -136,8 +226,15 @@ Crie contas diretamente na tela de login em `http://localhost:5173/#/login`:
 
 | Método | Endpoint | Auth | Descrição |
 |---|---|---|---|
-| POST | `/api/auth/register` | — | Cadastro com validação de senha forte e bloqueio de emails temporários |
+| POST | `/api/auth/register` | — | Cadastro com validação de senha forte, email único e bloqueio de emails temporários |
 | POST | `/api/auth/login` | — | Login — retorna JWT |
+| POST | `/api/auth/reset-password` | — | Redefinir senha |
+
+**Validações no cadastro:**
+- ✅ Senha forte obrigatória (8+ chars, maiúsculas, minúsculas, números e especiais)
+- ✅ Email único — não permite cadastro duplicado
+- ✅ Emails temporários bloqueados (mailinator, tempmail, etc.)
+- ✅ Email convertido para lowercase automaticamente
 
 ### Projetos
 
@@ -152,9 +249,11 @@ Crie contas diretamente na tela de login em `http://localhost:5173/#/login`:
 
 | Método | Endpoint | Auth | Descrição |
 |---|---|---|---|
+| GET | `/api/proposals/my` | Dev/Client ✓ | Minhas propostas (enviadas ou recebidas) |
+| GET | `/api/projects/:id/proposals` | Client ✓ | Propostas de um projeto específico |
 | POST | `/api/projects/:id/proposals` | Dev ✓ | Enviar proposta |
-| PATCH | `/api/proposals/:id/accept` | Client ✓ | Aceitar proposta |
-| PATCH | `/api/proposals/:id/reject` | Client ✓ | Rejeitar proposta |
+| PATCH | `/api/proposals/:id/accept` | Client ✓ | Aceitar proposta (muda projeto para InProgress) |
+| PATCH | `/api/proposals/:id/reject` | Client ✓ | Recusar proposta |
 
 ### Chat com IA
 
@@ -247,6 +346,8 @@ Dev.com/
 ```
 Usuário preenche cadastro
   ↓
+Backend verifica se o email já está cadastrado → rejeita se duplicado
+  ↓
 Backend valida senha forte (regex) e email (domínio não temporário)
   ↓
 Senha passa por BCrypt (work-factor 12) → hash salvo no banco
@@ -302,7 +403,9 @@ Dev vê projeto em "Em Andamento" no seu Dashboard
 - ✅ Dashboard com painel em azul/cyan diferenciado
 - ✅ Publicar projetos com título, descrição, orçamento, prazo, categoria e tags
 - ✅ Aba **Meus Projetos** — todos os projetos publicados
-- ✅ Aba **Propostas Recebidas** — propostas dos devs com aceite/rejeição
+- ✅ Aba **Propostas Recebidas** — propostas dos devs com botões de aceitar/recusar
+- ✅ Aceitar proposta — muda status do projeto para "Em Andamento" e aceita o dev
+- ✅ Recusar proposta — marca proposta como recusada sem afetar o projeto
 - ✅ Aba **Em Andamento** — projetos com dev contratado
 - ✅ Aba **Concluídos** — histórico de projetos finalizados
 - ✅ Botão "+ Publicar projeto" no header do dashboard
@@ -339,6 +442,7 @@ Dev vê projeto em "Em Andamento" no seu Dashboard
 | Item | Detalhe |
 |---|---|
 | **Senha forte** | Regex: mínimo 8 chars, maiúsculas, minúsculas, números e especiais (`@$!%*?&#`) |
+| **Email único** | Verificação no cadastro — emails duplicados não são permitidos |
 | **Emails temporários bloqueados** | 20+ domínios: mailinator, tempmail, 10minutemail, guerrillamail, etc. |
 | **BCrypt** | Hash de senhas com salt automático, work-factor 12 |
 | **JWT** | Tokens HMAC-SHA256 com expiração configurável |

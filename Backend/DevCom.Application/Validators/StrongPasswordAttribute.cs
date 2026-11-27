@@ -17,28 +17,14 @@ public class StrongPasswordAttribute : ValidationAttribute
     
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
-        if (value is not string password)
-        {
-            return new ValidationResult("Senha é obrigatória.");
-        }
+        // RequiredAttribute is responsible for empty values; validate all password rules together.
+        if (value is not string password || string.IsNullOrWhiteSpace(password))
+            return ValidationResult.Success;
 
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            return new ValidationResult("Senha não pode estar vazia.");
-        }
-
-        if (password.Length < 8)
-        {
-            return new ValidationResult("Senha deve ter pelo menos 8 caracteres.");
-        }
-
-        if (!Regex.IsMatch(password, PasswordPattern))
-        {
-            return new ValidationResult(
-                "Senha deve conter pelo menos: uma letra maiúscula, uma letra minúscula, um número e um caractere especial (@$!%*?&#)."
+        return Regex.IsMatch(password, PasswordPattern)
+            ? ValidationResult.Success
+            : new ValidationResult(
+                "A senha deve ter pelo menos 8 caracteres e incluir uma letra maiúscula, uma letra minúscula, um número e um caractere especial (@$!%*?&#)."
             );
-        }
-
-        return ValidationResult.Success;
     }
 }

@@ -9,7 +9,7 @@ public class RegisterRequest
     [Required, MinLength(2)]
     public string Name { get; set; } = string.Empty;
 
-    [Required, EmailAddress]
+    [Required, EmailFormat]
     [EmailDomainValidator]
     public string Email { get; set; } = string.Empty;
 

@@ -44,19 +44,11 @@ public class EmailDomainValidatorAttribute : ValidationAttribute
             return ValidationResult.Success;
         }
 
-        // Validação básica de formato
-        if (!email.Contains('@'))
-        {
-            return new ValidationResult("E-mail deve conter @.");
-        }
+        // EmailFormatAttribute reports malformed addresses, so this validator can focus on blocked domains.
+        if (!EmailFormatAttribute.IsValidEmail(email))
+            return ValidationResult.Success;
 
-        var parts = email.Split('@');
-        if (parts.Length != 2)
-        {
-            return new ValidationResult("Formato de e-mail inválido.");
-        }
-
-        var domain = parts[1].Trim().ToLowerInvariant();
+        var domain = email[(email.IndexOf('@') + 1)..];
 
         // Verifica se domínio está na lista de bloqueados
         if (BlockedDomains.Contains(domain))
@@ -64,18 +56,6 @@ public class EmailDomainValidatorAttribute : ValidationAttribute
             return new ValidationResult(
                 "E-mails de domínios temporários ou descartáveis não são permitidos. Use um e-mail válido."
             );
-        }
-
-        // Valida que tem extensão
-        if (!domain.Contains('.'))
-        {
-            return new ValidationResult("Domínio do e-mail deve ter uma extensão válida.");
-        }
-
-        // Valida tamanho máximo
-        if (email.Length > 254)
-        {
-            return new ValidationResult("E-mail não pode exceder 254 caracteres.");
         }
 
         return ValidationResult.Success;

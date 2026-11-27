@@ -17,13 +17,26 @@ export default function Login() {
     e.preventDefault()
     setError('')
 
+    const email = form.email.trim()
+    const emailPattern = /^[a-z0-9]+@[a-z0-9]+(?:\.[a-z0-9]+)+$/
+    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/
+
+    if (mode === 'login' && (!email || !form.password.trim())) {
+      setError('Preencha e-mail e senha.')
+      return
+    }
+    if (mode === 'register' && (!form.name.trim() || !email || !form.password.trim() || !form.confirmPassword)) {
+      setError('Preencha todos os campos.')
+      return
+    }
+    if (!emailPattern.test(email)) {
+      setError('Use apenas letras minúsculas e números, com um único @ e pontos separando o domínio, como usuario@dominio.com.br.')
+      return
+    }
+
     if (mode === 'login') {
-      if (!form.email.trim() || !form.password.trim()) {
-        setError('Preencha e-mail e senha.')
-        return
-      }
       try {
-        const data = await apiLogin({ email: form.email.trim(), password: form.password })
+        const data = await apiLogin({ email, password: form.password })
         localStorage.setItem('dvc_session', JSON.stringify({
           name: data.user.name,
           email: data.user.email,
@@ -36,8 +49,8 @@ export default function Login() {
         setError(err.message || 'E-mail ou senha incorretos.')
       }
     } else {
-      if (!form.name.trim() || !form.email.trim() || !form.password.trim()) {
-        setError('Preencha todos os campos.')
+      if (!passwordPattern.test(form.password)) {
+        setError('A senha deve ter pelo menos 8 caracteres e incluir uma letra maiúscula, uma letra minúscula, um número e um caractere especial (@$!%*?&#).')
         return
       }
       if (form.password !== form.confirmPassword) {
@@ -48,12 +61,12 @@ export default function Login() {
         const roleMap = { dev: 'Dev', client: 'Client' }
         await apiRegister({
           name: form.name.trim(),
-          email: form.email.trim(),
+          email,
           password: form.password,
           role: roleMap[form.role],
         })
         // Após registrar, faz login automaticamente
-        const data = await apiLogin({ email: form.email.trim(), password: form.password })
+        const data = await apiLogin({ email, password: form.password })
         localStorage.setItem('dvc_session', JSON.stringify({
           name: data.user.name,
           email: data.user.email,
@@ -113,7 +126,7 @@ export default function Login() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
           {/* Nome — só no registro */}
           {mode === 'register' && (
@@ -140,13 +153,16 @@ export default function Login() {
             </label>
             <input
               type="email"
-              placeholder="Ex: maria@email.com"
+              placeholder="usuario@dominio.com.br"
               value={form.email}
               onChange={e => set('email', e.target.value)}
               style={inputStyle}
               onFocus={e => e.target.style.borderColor = 'var(--primary)'}
               onBlur={e => e.target.style.borderColor = 'var(--gray-200)'}
             />
+            <p style={{ fontSize: '0.75rem', color: 'var(--gray-500)', marginTop: 6, lineHeight: 1.4 }}>
+              Apenas letras minúsculas e números; use um @ e pontos para separar o domínio.
+            </p>
           </div>
 
           {/* Senha */}
@@ -173,6 +189,11 @@ export default function Login() {
               onFocus={e => e.target.style.borderColor = 'var(--primary)'}
               onBlur={e => e.target.style.borderColor = 'var(--gray-200)'}
             />
+            {mode === 'register' && (
+              <p style={{ fontSize: '0.75rem', color: 'var(--gray-500)', marginTop: 6, lineHeight: 1.4 }}>
+                Use pelo menos 8 caracteres, com uma letra maiúscula, uma minúscula, um número e um caractere especial (@$!%*?&amp;#).
+              </p>
+            )}
           </div>
 
           {/* Confirmar senha — só no registro */}
@@ -230,7 +251,7 @@ export default function Login() {
               background: '#fef2f2', border: '1px solid #fecaca',
               borderRadius: 8, padding: '10px 14px',
               fontSize: '0.84rem', color: '#dc2626',
-            }}>
+            }} role="alert" aria-live="polite">
               ⚠️ {error}
             </div>
           )}

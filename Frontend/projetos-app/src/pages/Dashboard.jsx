@@ -95,13 +95,16 @@ export default function Dashboard() {
   // Para empresa: propostas recebidas em projetos dela
   const myProjectIds = new Set(myProjects.map(p => p.id))
   const proposalsForMe = myProposals.filter?.(p => myProjectIds.has(p.projectId)) || []
+  const myAcceptedProjectIds = new Set(
+    myProposals.filter(p => p.status === 'Accepted').map(p => p.projectId)
+  )
+  const developerInProgress = allProjects.filter(
+    p => p.status === 'InProgress' && myAcceptedProjectIds.has(p.id)
+  )
 
   const inProgress = myProjects.filter(p => p.status === 'InProgress')
   const completed = myProjects.filter(p => p.status === 'Completed')
   const open = myProjects.filter(p => p.status === 'Open')
-
-  // Para dev: projetos aceitos
-  const acceptedProjects = allProjects.filter(p => isClient === false && false) // placeholder
 
   const stats = isClient
     ? [
@@ -111,7 +114,7 @@ export default function Dashboard() {
       ]
     : [
         { label: 'Propostas', value: myProposals.length },
-        { label: 'Em Andamento', value: allProjects.filter(p => p.acceptedDevName).length },
+        { label: 'Em Andamento', value: developerInProgress.length },
         { label: 'Concluídos', value: 0 },
       ]
 
@@ -124,7 +127,7 @@ export default function Dashboard() {
       ]
     : [
         { id: 'minhas-propostas', label: 'Minhas Propostas', count: myProposals.length },
-        { id: 'andamento', label: 'Em Andamento', count: 0 },
+        { id: 'andamento', label: 'Em Andamento', count: developerInProgress.length },
         { id: 'concluidos', label: 'Concluídos', count: 0 },
       ]
 
@@ -337,7 +340,9 @@ export default function Dashboard() {
         )}
 
         {!loading && !isClient && tab === 'andamento' && (
-          <EmptyOr items={[]} empty={{ icon: '🚧', title: 'Nenhum projeto em andamento', sub: 'Tenha uma proposta aceita para começar' }} />
+          <EmptyOr items={developerInProgress} empty={{ icon: '🚧', title: 'Nenhum projeto em andamento', sub: 'Tenha uma proposta aceita para começar' }}>
+            {developerInProgress.map(p => <ProjCard key={p.id} p={p} onClick={() => navigate(`/projeto/${p.id}`)} dev />)}
+          </EmptyOr>
         )}
       </div>
     </div>

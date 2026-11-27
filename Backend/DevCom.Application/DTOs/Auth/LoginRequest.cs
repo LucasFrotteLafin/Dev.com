@@ -4,7 +4,7 @@ namespace DevCom.Application.DTOs.Auth;
 
 public class LoginRequest
 {
-    [Required, EmailAddress]
+    [Required, DevCom.Application.Validators.EmailFormat]
     public string Email { get; set; } = string.Empty;
 
     [Required, MinLength(6)]
