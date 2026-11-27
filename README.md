@@ -2,6 +2,76 @@
 
 Plataforma moderna que conecta empresas a desenvolvedores freelancers qualificados. Empresas publicam projetos com transparência de orçamento e prazo, desenvolvedores enviam propostas competitivas e encontram oportunidades com auxílio de um **chat inteligente com IA**.
 
+---
+
+## 👥 Equipe
+
+| Nome | Matrícula |
+|------|-----------|
+| Lucas Frotté Lafin | 06010493 |
+| Ana Luiza Maciel Mattos | 06009322 |
+| Alexandre Firmino dos Santos | 06014779 |
+| Pedro Nogueira Teodosio | 06010196 |
+
+---
+
+## 🎯 Situação-Problema
+
+No mercado de trabalho freelancer, existe uma lacuna significativa na conexão entre empresas que buscam desenvolvedores qualificados e profissionais que procuram oportunidades. Os principais desafios identificados são:
+
+- **Falta de transparência:** Muitas plataformas não exibem claramente orçamentos e prazos, dificultando a tomada de decisão
+- **Busca ineficiente:** Desenvolvedores perdem tempo navegando por projetos que não correspondem às suas habilidades
+- **Processo fragmentado:** A comunicação inicial entre empresa e desenvolvedor é lenta e burocrática
+- **Baixa qualidade de match:** Propostas enviadas sem alinhamento de expectativas geram frustração para ambas as partes
+
+**Dev.com** resolve esses problemas oferecendo uma plataforma transparente, com busca inteligente por IA e fluxo de proposta simplificado.
+
+---
+
+## 💡 Descrição do MVP
+
+O **MVP (Minimum Viable Product)** do Dev.com entrega as funcionalidades essenciais para validar a proposta de valor:
+
+### Funcionalidades Implementadas
+
+#### Para Empresas (Clientes)
+- ✅ Cadastro e autenticação com perfil "Empresa"
+- ✅ Publicação de projetos com título, descrição, orçamento, prazo, categoria e tags
+- ✅ Recebimento de propostas dos desenvolvedores
+- ✅ Aceitar ou recusar propostas com um clique
+- ✅ Dashboard personalizado com abas: Meus Projetos, Propostas Recebidas, Em Andamento, Concluídos
+
+#### Para Desenvolvedores
+- ✅ Cadastro e autenticação com perfil "Desenvolvedor"
+- ✅ Navegação e filtro de projetos por categoria e tecnologia
+- ✅ Busca inteligente de projetos através do chat com IA
+- ✅ Envio de propostas com valor, prazo e mensagem
+- ✅ Dashboard personalizado com abas: Minhas Propostas, Em Andamento, Concluídos
+
+#### Diferenciais do MVP
+- ✅ **Chat com IA (Groq):** Busca projetos por linguagem/tecnologia com resposta em tempo real
+- ✅ **Validação robusta:** Senha forte obrigatória, emails únicos, bloqueio de emails temporários
+- ✅ **Arquitetura profissional:** Clean Architecture com .NET 8, PostgreSQL, Redis e JWT
+- ✅ **UX moderna:** Interface responsiva com design system próprio e glassmorphism
+
+### Escopo do MVP
+
+**Dentro do escopo:**
+- Sistema completo de autenticação e autorização
+- CRUD de projetos e propostas
+- Chat inteligente com IA
+- Dashboard diferenciado por perfil
+- Fluxo completo: publicação → proposta → aceite/rejeição → em andamento
+
+**Fora do escopo (versão futura):**
+- Sistema de pagamento integrado
+- Avaliações e feedbacks
+- Sistema de mensagens diretas entre usuários
+- Notificações em tempo real via WebSocket
+- Anexos em propostas
+
+---
+
 ## 📋 Índice
 
 - [Visão Geral](#visão-geral)
@@ -535,12 +605,3 @@ chore: Atualiza dependências / configurações
 
 Este projeto está licenciado sob a MIT License.
 
-## 👤 Autor
-
-**Lucas Frotté Lafin**
-- Email: lucasfrotte9@gmail.com
-- LinkedIn: [linkedin.com/in/lucas-frotté-lafin](https://www.linkedin.com/in/lucas-frotté-lafin)
-
----
-
-**Última atualização:** Novembro 2026 | **Versão:** 2.0.0
